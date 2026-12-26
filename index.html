@@ -1,0 +1,203 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>English Examination</title>
+<style>
+*{box-sizing:border-box}
+body{
+  font-family:Arial,sans-serif;
+  background:#f2f5fb;
+  margin:0;padding:18px;color:#26334a;
+}
+.container{
+  max-width:650px;margin:auto;
+}
+header{
+  background:#344e86;color:white;
+  padding:25px;border-radius:16px;
+  text-align:center;margin-bottom:18px;
+}
+.card{
+  background:white;padding:20px;
+  border-radius:14px;margin-bottom:16px;
+  box-shadow:0 2px 10px #0000000b;
+}
+h2{font-size:19px;color:#344e86}
+input[type=text]{
+  width:100%;padding:12px;
+  border:1px solid #ccd3e0;
+  border-radius:8px;margin:8px 0 15px;
+  font-size:16px;
+}
+.question{
+  padding:14px 0;
+  border-bottom:1px solid #eee;
+}
+.question p{font-weight:bold}
+label{
+  display:block;padding:9px;
+  background:#f7f8fc;border-radius:8px;
+  margin:6px 0;cursor:pointer;
+}
+button{
+  width:100%;padding:15px;
+  border:0;border-radius:10px;
+  background:#344e86;color:white;
+  font-size:17px;font-weight:bold;
+}
+button:active{opacity:.8}
+#result{
+  display:none;text-align:center;
+  background:white;padding:22px;
+  border-radius:14px;margin-top:18px;
+}
+.score{font-size:38px;color:#344e86;font-weight:bold}
+.small{color:#65718a;font-size:13px}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+<h1>English Examination</h1>
+<p>แบบทดสอบวิชาภาษาอังกฤษ</p>
+<p>คะแนนเต็ม 15 คะแนน</p>
+</header>
+
+<form id="exam">
+
+<div class="card">
+<h2>ข้อมูลผู้สอบ</h2>
+<label>ชื่อ-นามสกุล (Name)</label>
+<input type="text" id="student" required placeholder="กรอกชื่อ-นามสกุล">
+<label>เลขที่ (No.)</label>
+<input type="text" id="number" required placeholder="กรอกเลขที่">
+</div>
+
+<div class="card">
+<h2>ตอนที่ 1: เลือกคำตอบที่ถูกต้องที่สุด</h2>
+<p class="small">ข้อละ 1 คะแนน รวม 10 คะแนน</p>
+<div id="mcq"></div>
+</div>
+
+<div class="card">
+<h2>ตอนที่ 2: เติมคำในช่องว่างให้ถูกต้อง</h2>
+<p class="small">ข้อละ 1 คะแนน รวม 5 คะแนน</p>
+<div id="fill"></div>
+</div>
+
+<button type="submit">ส่งคำตอบและตรวจคะแนน</button>
+</form>
+
+<div id="result">
+<h2>ผลการสอบ</h2>
+<div class="score" id="score"></div>
+<p id="grade"></p>
+<p id="studentResult"></p>
+<button onclick="location.reload()">ทำข้อสอบอีกครั้ง</button>
+</div>
+
+</div>
+
+<script>
+const questions=[
+["Kim usually ______ to school by bus.",
+["go","goes","going"],1],
+["Look! The cat ______ on the table.",
+["sleeps","is sleeping","sleep"],1],
+["______ is your English teacher? — Mr. Somchai.",
+["What","Who","Where"],1],
+["There is ______ apple in my bag.",
+["a","an","the"],1],
+["My birthday is ______ February.",
+["in","on","at"],0],
+["______ books do you have? — Four.",
+["How much","How many","When"],1],
+["They ______ football every Friday.",
+["play","plays","are play"],0],
+["We have science class ______ Monday morning.",
+["in","on","at"],1],
+["She ______ not watching TV right now.",
+["am","is","are"],1],
+["______ do you wake up? — At 6:30 a.m.",
+["Where","When","Who"],1]
+];
+
+const fills=[
+["Please __________ (open) your book to page 12.","open"],
+["Namo __________ (drink) milk every morning.","drinks"],
+["Are they __________ (do) homework now?","doing"],
+["I see __________ (a / an) umbrella.","an"],
+["The test starts __________ (at / in / on) 9:00 a.m.","at"]
+];
+
+const mcq=document.getElementById("mcq");
+questions.forEach((q,i)=>{
+ let div=document.createElement("div");
+ div.className="question";
+ div.innerHTML="<p>"+(i+1)+". "+q[0]+"</p>";
+ q[1].forEach((choice,j)=>{
+  div.innerHTML+=`
+  <label>
+  <input type="radio" name="q${i}" value="${j}" required>
+  ${choice}
+  </label>`;
+ });
+ mcq.appendChild(div);
+});
+
+const fill=document.getElementById("fill");
+fills.forEach((q,i)=>{
+ let div=document.createElement("div");
+ div.className="question";
+ div.innerHTML=`
+ <p>${i+11}. ${q[0]}</p>
+ <input type="text" id="f${i}" required placeholder="พิมพ์คำตอบ">
+ `;
+ fill.appendChild(div);
+});
+
+document.getElementById("exam").addEventListener("submit",function(e){
+ e.preventDefault();
+
+ let total=0;
+
+ questions.forEach((q,i)=>{
+  let answer=document.querySelector(
+   'input[name="q'+i+'"]:checked'
+  );
+  if(answer && Number(answer.value)===q[2]){
+   total++;
+  }
+ });
+
+ fills.forEach((q,i)=>{
+  let answer=document.getElementById("f"+i)
+   .value.trim().toLowerCase();
+  if(answer===q[1]){
+   total++;
+  }
+ });
+
+ document.getElementById("score").textContent=
+ total+" / 15 คะแนน";
+
+ document.getElementById("studentResult").textContent=
+ "ผู้สอบ: "+document.getElementById("student").value+
+ " | เลขที่ "+document.getElementById("number").value;
+
+ document.getElementById("grade").textContent=
+ total>=12?"ผลการสอบ: ดีมาก":
+ total>=9?"ผลการสอบ: ผ่านเกณฑ์":
+ "ผลการสอบ: ควรปรับปรุง";
+
+ document.getElementById("exam").style.display="none";
+ document.getElementById("result").style.display="block";
+ window.scrollTo(0,0);
+});
+</script>
+</body>
+</html>
